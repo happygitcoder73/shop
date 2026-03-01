@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Мои заказы</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #e6f3ff;
+            margin: 0;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background-color: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+        
+        /* Шапка с навигацией */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+        
+        h1 {
+            font-size: 32px;
+            color: #0066cc;
+            margin: 0;
+        }
+        
+        .button-group {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        
+        .back-button {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 20px;
+            background-color: #0066cc;
+            color: white;
+            text-decoration: none;
+            border-radius: 5px;
+            font-size: 16px;
+            transition: background-color 0.3s;
+            border: none;
+            cursor: pointer;
+        }
+        
+        .back-button:hover {
+            background-color: #004999;
+        }
+        
+        .back-button:before {
+            content: '←';
+            font-size: 20px;
+            font-weight: bold;
+        }
+        
+        .clear-button {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 20px;
+            background-color: #dc3545;
+            color: white;
+            text-decoration: none;
+            border-radius: 5px;
+            font-size: 16px;
+            transition: background-color 0.3s;
+            border: none;
+            cursor: pointer;
+        }
+        
+        .clear-button:hover {
+            background-color: #c82333;
+        }
+        
+        .clear-button:before {
+            content: '🗑️';
+            font-size: 16px;
+        }
+        
+        .clear-all-button {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 20px;
+            background-color: #6c757d;
+            color: white;
+            text-decoration: none;
+            border-radius: 5px;
+            font-size: 16px;
+            transition: background-color 0.3s;
+            border: none;
+            cursor: pointer;
+        }
+        
+        .clear-all-button:hover {
+            background-color: #545b62;
+        }
+        
+        .clear-all-button:before {
+            content: '⚠️';
+            font-size: 16px;
+        }
+        
+        ul {
+            list-style: none;
+            padding: 0;
+        }
+        
+        li {
+            font-size: 18px;
+            padding: 15px;
+            margin-bottom: 10px;
+            background-color: #f9f9f9;
+            border-radius: 5px;
+            border-left: 4px solid #0066cc;
+        }
+        
+        .admin-badge {
+            background-color: #ffc107;
+            color: #333;
+            padding: 3px 8px;
+            border-radius: 3px;
+            font-size: 12px;
+            font-weight: bold;
+            margin-left: 10px;
+        }
+        
+        .order-date {
+            display: inline-block;
+            background-color: #0066cc;
+            color: white;
+            padding: 3px 10px;
+            border-radius: 3px;
+            font-size: 14px;
+            margin-left: 10px;
+        }
+        
+        .order-details {
+            margin-top: 10px;
+            padding-top: 10px;
+            border-top: 1px dashed #ccc;
+            font-size: 14px;
+            color: #666;
+        }
+        
+        .email-note {
+            font-size: 20px;
+            color: #0066cc;
+            text-align: center;
+            margin-top: 30px;
+            padding: 20px;
+            background-color: #e6f3ff;
+            border-radius: 10px;
+            font-weight: bold;
+        }
+        
+        .no-orders {
+            font-size: 18px;
+            text-align: center;
+            color: #666;
+            padding: 40px;
+        }
+        
+        /* Стили для сообщений */
+        .messages {
+            list-style: none;
+            padding: 0;
+            margin-bottom: 20px;
+        }
+        
+        .messages li {
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 10px;
+            font-size: 16px;
+        }
+        
+        .messages .success {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        
+        .messages .error {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        
+        .messages .warning {
+            background-color: #fff3cd;
+            color: #856404;
+            border: 1px solid #ffeeba;
+        }
+        
+        /* Модальное окно подтверждения */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+            z-index: 1000;
+        }
+        
+        .modal-content {
+            background-color: white;
+            max-width: 450px;
+            margin: 100px auto;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 5px 30px rgba(0,0,0,0.3);
+            text-align: center;
+        }
+        
+        .modal-content.warning {
+            border-top: 4px solid #dc3545;
+        }
+        
+        .modal-buttons {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin-top: 20px;
+        }
+        
+        .modal-button {
+            padding: 10px 30px;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        
+        .confirm-button {
+            background-color: #dc3545;
+            color: white;
+        }
+        
+        .confirm-button:hover {
+            background-color: #c82333;
+        }
+        
+        .cancel-button {
+            background-color: #6c757d;
+            color: white;
+        }
+        
+        .cancel-button:hover {
+            background-color: #5a6268;
+        }
+        
+        @media (max-width: 600px) {
+            .header {
+                flex-direction: column;
+                text-align: center;
+            }
+            
+            .button-group {
+                width: 100%;
+            }
+            
+            .back-button, .clear-button, .clear-all-button {
+                width: 100%;
+                justify-content: center;
+            }
+            
+            li {
+                font-size: 16px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Шапка с кнопками -->
+        <div class="header">
+            <h1>📋 Мои заказы</h1>
+            <div class="button-group">
+                <a href="/" class="back-button">На главную</a>
+                
+                <!-- Кнопка для своих заказов -->
+                {% if orders %}
+                    <button onclick="showConfirmModal('my')" class="clear-button">Очистить мои</button>
+                {% endif %}
+                
+                <!-- Кнопка для администратора (очистить ВСЕ заказы) -->
+                {% if user.is_staff or user.is_superuser %}
+                    <button onclick="showConfirmModal('all')" class="clear-all-button">Очистить ВСЕ</button>
+                {% endif %}
+            </div>
+        </div>
+        
+        <!-- Админский статус -->
+        {% if user.is_staff or user.is_superuser %}
+            <div style="background-color: #fff3cd; padding: 10px; border-radius: 5px; margin-bottom: 20px; text-align: center;">
+                <strong>👑 Администратор</strong> - вы можете управлять всеми заказами
+            </div>
+        {% endif %}
+        
+        <!-- Сообщения -->
+        {% if messages %}
+            <ul class="messages">
+                {% for message in messages %}
+                    <li{% if message.tags %} class="{{ message.tags }}"{% endif %}>{{ message }}</li>
+                {% endfor %}
+            </ul>
+        {% endif %}
+        
+        <!-- Проверка авторизации -->
+        {% if user.is_authenticated %}
+            {% if orders %}
+                <ul>
+                    {% for order in orders %}
+                        <li>
+                            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+                                <strong>Заказ #{{ order.id }}</strong>
+                                <span class="order-date">{{ order.created|date:"d.m.Y" }}</span>
+                                {% if user.is_staff %}
+                                    <span class="admin-badge">👑 {{ order.user.username }}</span>
+                                {% endif %}
+                            </div>
+                            
+                            <div class="order-details">
+                                <div style="display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px;">
+                                    <span>📦 Заказ #{{ order.id }}</span>
+                                    <span>📅 {{ order.created|date:"d.m.Y H:i" }}</span>
+                                </div>
+                                
+                                {% if order.total_price %}
+                                    <div style="margin-top: 5px;">
+                                        💰 Сумма: <strong>{{ order.total_price }} ₽</strong>
+                                    </div>
+                                {% endif %}
+                                
+                                {% if user.is_staff %}
+                                    <div style="margin-top: 5px; color: #666; font-size: 12px;">
+                                        👤 Клиент: {{ order.user.email|default:order.user.username }}
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </li>
+                    {% endfor %}
+                </ul>
+                
+                <div class="email-note">
+                    ✉️ Информация о заказе отправлена на вашу электронную почту
+                </div>
+            {% else %}
+                <p class="no-orders">У вас пока нет заказов</p>
+            {% endif %}
+        {% else %}
+            <p class="no-orders">Пожалуйста, войдите в систему, чтобы увидеть свои заказы</p>
+            <div style="text-align: center; margin-top: 20px;">
+                <a href="{% url 'login' %}" class="back-button" style="background-color: #28a745;">Войти</a>
+                <a href="{% url 'register' %}" class="back-button" style="margin-left: 10px;">Регистрация</a>
+            </div>
+        {% endif %}
+    </div>
+    
+    <!-- Модальное окно подтверждения -->
+    <div id="confirmModal" class="modal">
+        <div class="modal-content" id="modalContent">
+            <h3 id="modalTitle" style="margin-bottom: 15px; color: #333;">Подтверждение удаления</h3>
+            <p id="modalMessage" style="margin-bottom: 20px; color: #666;">Вы уверены?</p>
+            <div class="modal-buttons">
+                <form id="deleteForm" method="post" action="" style="display: inline;">
+                    {% csrf_token %}
+                    <button type="submit" class="modal-button confirm-button">Да, удалить</button>
+                </form>
+                <button onclick="hideConfirmModal()" class="modal-button cancel-button">Отмена</button>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        function showConfirmModal(type) {
+            var modal = document.getElementById('confirmModal');
+            var modalContent = document.getElementById('modalContent');
+            var modalTitle = document.getElementById('modalTitle');
+            var modalMessage = document.getElementById('modalMessage');
+            var deleteForm = document.getElementById('deleteForm');
+            
+            if (type === 'my') {
+                modalTitle.textContent = 'Удалить мои заказы';
+                modalMessage.textContent = 'Вы уверены, что хотите удалить ВСЕ свои заказы? Это действие нельзя отменить.';
+                deleteForm.action = "{% url 'clear_orders' %}";
+                modalContent.style.borderTop = '4px solid #dc3545';
+            } else {
+                modalTitle.textContent = '⚠️ Удалить ВСЕ заказы ⚠️';
+                modalMessage.textContent = 'Вы уверены, что хотите удалить ВСЕ заказы ВСЕХ пользователей? Это действие нельзя отменить!';
+                deleteForm.action = "{% url 'clear_all_orders' %}";
+                modalContent.style.borderTop = '4px solid #6c757d';
+            }
+            
+            modal.style.display = 'block';
+        }
+        
+        function hideConfirmModal() {
+            document.getElementById('confirmModal').style.display = 'none';
+        }
+        
+        // Закрыть модальное окно при клике вне его
+        window.onclick = function(event) {
+            var modal = document.getElementById('confirmModal');
+            if (event.target == modal) {
+                modal.style.display = 'none';
+            }
+        }
+    </script>
+</body>
+</html>

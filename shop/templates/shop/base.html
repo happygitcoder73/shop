@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Домашняя сыроварня{% endblock %}</title>
+    
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <style>
+        /* Подключаем красивый шрифт */
+        @import url('https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Roboto', Arial, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            background: linear-gradient(135deg, #f5f7fa 0%, #e6f3ff 100%);
+            /* Более светлый, менее фиолетовый фон */
+        }
+        
+        /* Шапка сайта */
+        .header {
+            background: #e6f3ff;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 2px 20px rgba(0,0,0,0.1);
+            padding: 12px 30px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: nowrap;
+            gap: 20px;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+        
+        /* Левая часть с логотипом */
+        .logo-section {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            flex-shrink: 0;
+        }
+        
+        /* Стили для 3D-сыра */
+        .cheese-logo {
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 70px;
+            height: 70px;
+            cursor: pointer;
+        }
+        
+        .cheese-logo .emoji {
+            font-size: 58px;
+            position: relative;
+            z-index: 3;
+            filter: 
+                drop-shadow(0 10px 8px rgba(0,0,0,0.3))
+                drop-shadow(0 0 0 2px #FFB347)
+                drop-shadow(0 0 0 4px #FFA500)
+                drop-shadow(0 0 0 6px #FFD700)
+                drop-shadow(2px -2px 2px rgba(255,255,255,0.6));
+            transform: perspective(400px) rotateX(3deg) rotateY(-3deg) rotateZ(1deg) scale(1.1);
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            animation: cheeseFloat 3s infinite alternate;
+        }
+        
+        .cheese-logo .reflection {
+            position: absolute;
+            top: 12px;
+            left: 18px;
+            width: 16px;
+            height: 16px;
+            background: radial-gradient(circle at center, rgba(255,255,255,0.9) 0%, transparent 70%);
+            border-radius: 50%;
+            z-index: 4;
+            opacity: 0.7;
+            pointer-events: none;
+            animation: reflectionMove 3s infinite alternate;
+        }
+        
+        .cheese-logo .shadow-bottom {
+            position: absolute;
+            bottom: 5px;
+            left: 15px;
+            width: 60%;
+            height: 16px;
+            background: radial-gradient(ellipse at center, rgba(0,0,0,0.25) 0%, transparent 80%);
+            border-radius: 50%;
+            z-index: 1;
+            filter: blur(3px);
+            animation: shadowPulse 3s infinite alternate;
+        }
+        
+        @keyframes cheeseFloat {
+            0% {
+                transform: perspective(400px) rotateX(3deg) rotateY(-3deg) rotateZ(1deg) scale(1.1) translateY(0);
+            }
+            100% {
+                transform: perspective(400px) rotateX(3deg) rotateY(-3deg) rotateZ(1deg) scale(1.15) translateY(-5px);
+            }
+        }
+        
+        @keyframes reflectionMove {
+            0% {
+                opacity: 0.6;
+                transform: translate(0, 0);
+            }
+            100% {
+                opacity: 0.9;
+                transform: translate(2px, -2px);
+            }
+        }
+        
+        @keyframes shadowPulse {
+            0% {
+                opacity: 0.5;
+                transform: scale(1);
+            }
+            100% {
+                opacity: 0.8;
+                transform: scale(1.1);
+            }
+        }
+        
+        .cheese-logo:hover .emoji {
+            transform: perspective(400px) rotateX(0deg) rotateY(0deg) rotateZ(5deg) scale(1.25) translateY(-8px);
+        }
+        
+        /* Текст логотипа */
+        .logo-text {
+            font-size: 22px;
+            font-weight: 700;
+            background: linear-gradient(135deg, #FFD700 0%, #FFA500 80%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            white-space: nowrap;
+            text-decoration: none;
+            text-shadow: 2px 2px 4px rgba(255, 215, 0, 0.3);
+            letter-spacing: 0.5px;
+            transition: all 0.3s ease;
+        }
+        
+        .logo-text:hover {
+            background: linear-gradient(135deg, #FFA500 0%, #FFD700 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            transform: translateX(2px);
+        }
+        
+        /* Навигационное меню */
+        .nav-menu {
+            display: flex;
+            align-items: center;
+            gap: 25px;
+            flex-wrap: nowrap;
+            overflow-x: auto;
+            padding: 5px 0;
+            -webkit-overflow-scrolling: touch;
+        }
+        
+        .nav-menu a {
+            color: #0066cc;
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 16px;
+            transition: all 0.3s;
+            white-space: nowrap;
+            padding: 8px 15px;
+            border-radius: 20px;
+            background: rgba(255, 255, 255, 0.5);
+        }
+        
+        .nav-menu a:hover {
+            background: white;
+            color: #004999;
+            box-shadow: 0 2px 10px rgba(0,102,204,0.2);
+            transform: translateY(-2px);
+        }
+        
+        /* Правая часть с пользователем */
+        .user-section {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            flex-shrink: 0;
+        }
+        
+        .user-name {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            color: #0066cc;
+            font-weight: 500;
+            white-space: nowrap;
+            background: rgba(255, 255, 255, 0.5);
+            padding: 5px 15px;
+            border-radius: 20px;
+            transition: all 0.3s;
+        }
+        
+        .user-name:before {
+            content: '👤';
+            font-size: 18px;
+            margin-right: 5px;
+        }
+        
+        .user-name:hover {
+            background: white;
+            transform: translateY(-2px);
+            box-shadow: 0 2px 10px rgba(0,102,204,0.2);
+        }
+        
+        .logout-btn {
+            background: #0066cc;
+            color: white;
+            padding: 8px 20px;
+            border-radius: 25px;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.3s;
+            white-space: nowrap;
+            border: none;
+            cursor: pointer;
+            box-shadow: 0 2px 10px rgba(0,102,204,0.3);
+        }
+        
+        .logout-btn:hover {
+            background: #004999;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(0,102,204,0.4);
+            color: white;
+        }
+        
+        /* Основной контент */
+        main {
+            flex: 1;
+            padding: 20px 0;
+        }
+        
+        /* Сообщения */
+        .messages {
+            position: fixed;
+            top: 80px;
+            right: 20px;
+            z-index: 9999;
+            max-width: 350px;
+        }
+        
+        .message {
+            padding: 15px 20px;
+            margin-bottom: 10px;
+            border-radius: 8px;
+            color: white;
+            font-weight: 500;
+            animation: slideIn 0.3s ease;
+            box-shadow: 0 3px 15px rgba(0,0,0,0.2);
+            backdrop-filter: blur(5px);
+        }
+        
+        .message.success {
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+        }
+        
+        .message.error {
+            background: linear-gradient(135deg, #dc3545 0%, #ff6b6b 100%);
+        }
+        
+        .message.info {
+            background: linear-gradient(135deg, #17a2b8 0%, #6c757d 100%);
+        }
+        
+        .message.warning {
+            background: linear-gradient(135deg, #ffc107 0%, #fd7e14 100%);
+        }
+        
+        @keyframes slideIn {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+        
+        /* Контейнер */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 15px;
+        }
+        
+        /* Кнопка покупки */
+        .btn-buy {
+            display: inline-block;
+            padding: 0.75rem 1.5rem;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #fff;
+            text-decoration: none;
+            border-radius: 7px;
+            font-weight: 500;
+            transition: all 0.3s;
+            border: none;
+            cursor: pointer;
+        }
+        
+        .btn-buy:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+            color: #fff;
+        }
+        
+        /* Стили для скроллбара */
+        .nav-menu::-webkit-scrollbar {
+            height: 3px;
+        }
+        
+        .nav-menu::-webkit-scrollbar-thumb {
+            background: #0066cc;
+            border-radius: 3px;
+        }
+        
+        .nav-menu::-webkit-scrollbar-track {
+            background: rgba(255,255,255,0.5);
+        }
+        
+        /* Адаптивность */
+        @media (max-width: 1024px) {
+            .header {
+                padding: 12px 20px;
+                gap: 15px;
+            }
+            
+            .nav-menu {
+                gap: 15px;
+            }
+            
+            .nav-menu a {
+                font-size: 14px;
+                padding: 6px 12px;
+            }
+            
+            .logo-text {
+                font-size: 20px;
+            }
+            
+            .cheese-logo {
+                width: 60px;
+                height: 60px;
+            }
+            
+            .cheese-logo .emoji {
+                font-size: 50px;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .header {
+                flex-wrap: wrap;
+                gap: 10px;
+                padding: 10px 15px;
+            }
+            
+            .nav-menu {
+                order: 3;
+                width: 100%;
+                justify-content: flex-start;
+                padding: 8px 0;
+                gap: 20px;
+            }
+            
+            .user-section {
+                gap: 10px;
+            }
+            
+            .user-name {
+                font-size: 14px;
+                padding: 5px 10px;
+            }
+            
+            .logout-btn {
+                padding: 6px 15px;
+                font-size: 13px;
+            }
+            
+            .logo-text {
+                font-size: 18px;
+            }
+            
+            .cheese-logo .emoji {
+                font-size: 46px;
+            }
+            
+            .messages {
+                top: auto;
+                bottom: 20px;
+                right: 20px;
+                left: 20px;
+                max-width: none;
+            }
+        }
+    </style>
+    
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    <!-- Шапка сайта -->
+    <header class="header">
+        <!-- Левая часть с логотипом -->
+        <div class="logo-section">
+            <div class="cheese-logo">
+                <span class="emoji">🧀</span>
+                <div class="reflection"></div>
+                <div class="shadow-bottom"></div>
+            </div>
+            <a href="{% url 'home' %}" class="logo-text">Домашняя сыроварня</a>
+        </div>
+        
+        <!-- Навигационное меню -->
+        <nav class="nav-menu">
+            <a href="{% url 'about' %}">О производителе</a>
+            <a href="{% url 'product_list' %}">Товары</a>
+            {% if user.is_authenticated %}
+                <a href="{% url 'order_list' %}">Мои заказы</a>
+            {% endif %}
+            {% if user.is_staff %}
+                <a href="{% url 'add_product' %}" style="background: linear-gradient(135deg, #FFD700 0%, #FFA500 100%); color: #333;">➕ Добавить товар</a>
+            {% endif %}
+            <a href="{% url 'cart' %}">🛒 Корзина</a>
+        </nav>
+        
+        <!-- Правая часть с пользователем -->
+        <div class="user-section">
+            <span class="user-name">{{ user.username|default:'Гость' }}</span>
+            {% if user.is_authenticated %}
+                <form method="post" action="{% url 'logout' %}" style="display: inline;">
+                    {% csrf_token %}
+                    <button type="submit" class="logout-btn">Выйти</button>
+                </form>
+            {% else %}
+                <a href="{% url 'login' %}" class="logout-btn" style="background: #28a745;">Войти</a>
+                <a href="{% url 'register' %}" class="logout-btn" style="background: #17a2b8;">Регистрация</a>
+            {% endif %}
+        </div>
+    </header>
+    
+    <!-- Сообщения для пользователя -->
+    {% if messages %}
+        <div class="messages">
+            {% for message in messages %}
+                <div class="message {{ message.tags }}">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        </div>
+    {% endif %}
+    
+    <!-- Основной контент -->
+    <main>
+        {% block content %}
+        {% endblock %}
+    </main>
+    
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <script>
+        // Автоматическое скрытие сообщений через 5 секунд
+        setTimeout(function() {
+            var messages = document.querySelectorAll('.message');
+            messages.forEach(function(message) {
+                message.style.transition = 'opacity 0.3s';
+                message.style.opacity = '0';
+                setTimeout(function() {
+                    message.remove();
+                }, 300);
+            });
+        }, 5000);
+    </script>
+    
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

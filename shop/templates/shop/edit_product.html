@@ -1,0 +1,63 @@
+{% extends 'shop/base.html' %}
+{% load static %}
+
+{% block title %}Редактировать товар{% endblock %}
+
+{% block content %}
+<div class="container" style="padding: 40px 20px;">
+    <div style="max-width: 600px; margin: 0 auto; background: white; border-radius: 15px; box-shadow: 0 5px 20px rgba(0,0,0,0.1); padding: 30px;">
+        <h1 style="font-size: 32px; color: #0066cc; margin-bottom: 30px; text-align: center;">
+            ✏️ Редактировать товар
+        </h1>
+        
+        <form method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+            
+            {% if form.non_field_errors %}
+                <div style="background: #fee; color: #c33; padding: 10px; border-radius: 5px; margin-bottom: 20px;">
+                    {{ form.non_field_errors }}
+                </div>
+            {% endif %}
+            
+            {% for field in form %}
+                <div style="margin-bottom: 20px;">
+                    <label for="{{ field.id_for_label }}" style="display: block; font-weight: 500; color: #333; margin-bottom: 5px;">
+                        {{ field.label }}
+                    </label>
+                    
+                    {{ field }}
+                    
+                    {% if field.help_text %}
+                        <small style="color: #666; font-size: 12px; display: block; margin-top: 5px;">
+                            {{ field.help_text }}
+                        </small>
+                    {% endif %}
+                    
+                    {% if field.errors %}
+                        <div style="color: #c33; font-size: 13px; margin-top: 5px;">
+                            {{ field.errors }}
+                        </div>
+                    {% endif %}
+                </div>
+            {% endfor %}
+            
+            <div style="display: flex; gap: 15px; margin-top: 30px;">
+                <button type="submit" style="flex: 2; padding: 12px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border: none; border-radius: 8px; font-size: 16px; font-weight: 500; cursor: pointer; transition: all 0.3s;">
+                    💾 Сохранить изменения
+                </button>
+                
+                <a href="{% url 'product_list' %}" style="flex: 1; padding: 12px; background: #6c757d; color: white; text-decoration: none; border-radius: 8px; font-size: 16px; font-weight: 500; text-align: center; transition: all 0.3s;">
+                    Отмена
+                </a>
+            </div>
+        </form>
+        
+        {% if product.image %}
+        <div style="margin-top: 30px; padding-top: 20px; border-top: 1px solid #eee;">
+            <h3 style="font-size: 18px; color: #333; margin-bottom: 10px;">Текущее изображение:</h3>
+            <img src="{{ product.image.url }}" alt="{{ product.name }}" style="max-width: 200px; max-height: 200px; border-radius: 8px;">
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

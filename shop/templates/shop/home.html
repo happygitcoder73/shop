@@ -1,0 +1,90 @@
+{% extends 'shop/base.html' %}
+{% load static %}
+
+{% block title %}Домашняя сыроварня{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<div class="t-cover" id="recorddiv1920247931" style="height: 100vh; background-image: url('https://optim.tildacdn.pub/tild6333-6337-4462-b639-666232356132/-/format/webp/e84.jpeg.webp'); background-size: cover; background-position: center; position: relative;">
+    <div class="t-cover__filter" style="height: 100vh; background-image: linear-gradient(rgba(0, 0, 0, 0.2), rgba(0, 0, 0, 0.4)); position: absolute; top: 0; left: 0; right: 0; bottom: 0;"></div>
+    
+    <div class="container" style="position: relative; z-index: 1; height: 100vh; display: flex; align-items: center;">
+        <div class="t-width t-width_7" style="margin:0 auto; text-align: center; color: #fff;">
+            <div class="t182__wrapper">
+                <div class="t182__content-wrapper">
+                    <h1 class="t182__title" style="font-size: 3.5rem; font-weight: 600; margin-bottom: 1rem;">Домашняя сыроварня</h1>
+                    <p class="t182__descr" style="font-size: 1.2rem; opacity: 1; max-width: 800px; margin: 0 auto;">Выберите домашний сыр и другую выпечку из предложенных Вам в ассортименте, которые будут соответствовать всем вашим пожеланиям</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Arrow -->
+    <div class="t-cover__arrow" style="position: absolute; bottom: 30px; left: 50%; transform: translateX(-50%); z-index: 2;">
+        <div class="t-cover__arrow-wrapper t-cover__arrow-wrapper_animated">
+            <div class="t-cover__arrow_mobile">
+                <svg role="presentation" style="fill:#ffffff; width: 38px; height: 18px;" x="0px" y="0px" viewBox="0 0 38.417 18.592">
+                    <g><path d="M19.208,18.592c-0.241,0-0.483-0.087-0.673-0.261L0.327,1.74c-0.408-0.372-0.438-1.004-0.066-1.413c0.372-0.409,1.004-0.439,1.413-0.066L19.208,16.24L36.743,0.261c0.411-0.372,1.042-0.342,1.413,0.066c0.372,0.408,0.343,1.041-0.065,1.413L19.881,18.332C19.691,18.505,19.449,18.592,19.208,18.592z"></path></g>
+                </svg>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Products Section -->
+<section style="padding: 100px 0;">
+    <div class="container">
+        <h2 style="text-align: center; font-size: 2.5rem; margin-bottom: 3rem;">Наши сыры</h2>
+        
+        <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(350px, 1fr)); gap: 30px;">
+            {% for product in products %}
+            <div class="product-card" style="background: white; border-radius: 15px; overflow: hidden; box-shadow: 0 5px 20px rgba(0,0,0,0.1); transition: transform 0.3s;">
+                <div style="height: 250px; overflow: hidden;">
+                    {% if product.image %}
+                        <img src="{{ product.image.url }}" alt="{{ product.name }}" style="width: 100%; height: 100%; object-fit: cover; transition: transform 0.3s;">
+                    {% else %}
+                        <img src="https://static.tildacdn.pub/tild3730-3538-4438-a161-613431623331/030.jpg" alt="{{ product.name }}" style="width: 100%; height: 100%; object-fit: cover;">
+                    {% endif %}
+                </div>
+                
+                <div style="padding: 25px;">
+                    <h3 style="font-size: 24px; font-weight: 600; margin-bottom: 10px;">{{ product.name }}</h3>
+                    <p style="color: #666; margin-bottom: 15px; line-height: 1.6;">{{ product.description|truncatewords:20 }}</p>
+                    
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                        <span style="font-size: 28px; font-weight: 700; color: #667eea;">{{ product.price }} ₽</span>
+                        <span style="color: #666;">В наличии: {{ product.stock }}</span>
+                    </div>
+                    
+                    {% if user.is_authenticated %}
+                        <a href="{% url 'add_to_cart' product.id %}" class="btn-buy" style="width: 100%; text-align: center;">Купить</a>
+                    {% else %}
+                        <a href="{% url 'login' %}" class="btn-buy" style="width: 100%; text-align: center; background: #28a745;">Войдите чтобы купить</a>
+                    {% endif %}
+                </div>
+            </div>
+            {% empty %}
+            <p style="text-align: center; font-size: 1.2rem; color: #666; grid-column: 1/-1;">Товаров пока нет</p>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- About Section -->
+<section id="about" style="padding: 100px 0; background-color: #f9f9f9;">
+    <div class="container">
+        <h2 style="text-align: center; font-size: 2.5rem; margin-bottom: 2rem;">О производителе</h2>
+        <div style="max-width: 800px; margin: 0 auto; text-align: center;">
+            <p style="font-size: 1.2rem; line-height: 1.8; color: #666; margin-bottom: 30px;">
+                Мы производим натуральные домашние сыры с любовью и заботой о вашем здоровье. 
+                Вся наша продукция создается из свежего молока с использованием традиционных рецептов 
+                и современных технологий.
+            </p>
+            <p style="font-size: 1.2rem; line-height: 1.8; color: #666;">
+                Каждый сыр — это результат тщательного отбора ингредиентов и соблюдения всех этапов 
+                приготовления. Мы гарантируем высокое качество и неповторимый вкус!
+            </p>
+        </div>
+    </div>
+</section>
+{% endblock %}

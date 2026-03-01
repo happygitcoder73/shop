@@ -1,0 +1,158 @@
+{% extends 'shop/base.html' %}
+{% load static %}
+
+{% block title %}Наши продукты | Домашняя сыроварня{% endblock %}
+
+{% block content %}
+<div class="container" style="padding: 40px 20px;">
+    <!-- Шапка с кнопкой возврата -->
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; flex-wrap: wrap; gap: 20px;">
+        <a href="{% url 'home' %}" class="back-button" style="display: inline-flex; align-items: center; gap: 10px; padding: 12px 25px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; text-decoration: none; border-radius: 50px; font-size: 18px; font-weight: 500; transition: all 0.3s; box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);">
+            ← На главную
+        </a>
+        <h1 style="font-size: 48px; font-weight: 700; color: #333; text-align: center; margin: 0; position: relative; padding-bottom: 20px; flex-grow: 1;">
+            🍷 Наши продукты
+            {% if user.is_staff %}
+                <span style="display: inline-block; padding: 4px 10px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border-radius: 20px; font-size: 12px; font-weight: 500; margin-left: 10px;">Администратор</span>
+            {% endif %}
+        </h1>
+        <div style="width: 120px;"></div>
+    </div>
+    
+    <!-- Блок с итогом товаров в наличии -->
+    <div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 20px 30px; border-radius: 15px; margin-bottom: 40px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 10px 30px rgba(102, 126, 234, 0.3);">
+        <span style="font-size: 24px; font-weight: 500;">📦 ИТОГО ТОВАРА В НАЛИЧИИ</span>
+        <span style="font-size: 42px; font-weight: 700; background: rgba(255, 255, 255, 0.2); padding: 10px 30px; border-radius: 50px; letter-spacing: 2px;">{{ products|length }}</span>
+    </div>
+    
+    {% if products %}
+        <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 30px; margin-top: 20px;">
+            {% for product in products %}
+                <div style="background: white; border-radius: 15px; padding: 30px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); transition: all 0.3s ease; border: 1px solid rgba(102, 126, 234, 0.1); display: flex; flex-direction: column; position: relative; overflow: hidden;"
+                     onmouseover="this.style.transform='translateY(-10px)'; this.style.boxShadow='0 20px 40px rgba(102, 126, 234, 0.3)'; this.style.borderColor='#667eea'"
+                     onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 10px 30px rgba(0,0,0,0.1)'; this.style.borderColor='rgba(102, 126, 234, 0.1)'">
+                    
+                    <h2 style="font-size: 28px; font-weight: 600; color: #333; margin-bottom: 15px; line-height: 1.3;">{{ product.name }}</h2>
+                    
+                    {% if product.image %}
+                        <div style="text-align: center; margin-bottom: 15px;">
+                            <img src="{{ product.image.url }}" alt="{{ product.name }}" 
+                                 style="max-width: 100%; max-height: 200px; object-fit: cover; border-radius: 8px;">
+                        </div>
+                    {% endif %}
+                    
+                    {% if product.description %}
+                        <div style="font-size: 16px; color: #666; margin-bottom: 25px; line-height: 1.6; flex-grow: 1;">
+                            {{ product.description|truncatechars:120 }}
+                        </div>
+                    {% endif %}
+                    
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin: 15px 0;">
+                        {% if product.price %}
+                            <div style="font-size: 32px; font-weight: 700; color: #667eea; display: flex; align-items: center; gap: 5px;">
+                                <span style="font-size: 28px; margin-right: 10px;">💰</span>{{ product.price }} ₽
+                            </div>
+                        {% endif %}
+                        
+                        {% if product.stock %}
+                            <span style="background: #e6f3ff; padding: 5px 10px; border-radius: 20px; font-size: 14px; color: #0066cc;">
+                                В наличии: {{ product.stock }}
+                            </span>
+                        {% endif %}
+                    </div>
+                    
+                    {% if user.is_authenticated %}
+                        <a href="{% url 'add_to_cart' product.id %}" class="btn-buy" style="display: inline-block; padding: 15px 30px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; text-decoration: none; border-radius: 25px; font-size: 18px; font-weight: 500; text-align: center; transition: all 0.3s; box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);">
+                            🛒 Добавить в корзину
+                        </a>
+                    {% else %}
+                        <a href="{% url 'login' %}" class="btn-buy" style="display: inline-block; padding: 15px 30px; background: #28a745; color: white; text-decoration: none; border-radius: 25px; font-size: 18px; font-weight: 500; text-align: center; transition: all 0.3s;">
+                            🔑 Войдите чтобы купить
+                        </a>
+                    {% endif %}
+                    
+                    <!-- Кнопки администратора (видны только staff) -->
+                    {% if user.is_staff %}
+                        <div style="display: flex; gap: 10px; margin-top: 20px; padding-top: 20px; border-top: 2px dashed #ddd;">
+                            <a href="{% url 'edit_product' product.id %}" 
+                               style="flex: 1; padding: 10px; background: linear-gradient(135deg, #FFD700 0%, #FFA500 100%); color: #333; text-decoration: none; border-radius: 8px; font-size: 14px; font-weight: 500; text-align: center; transition: all 0.3s; box-shadow: 0 2px 8px rgba(255, 215, 0, 0.3);">
+                                ✏️ Редактировать
+                            </a>
+                            <a href="{% url 'delete_product' product.id %}" 
+                               style="flex: 1; padding: 10px; background: linear-gradient(135deg, #ff6b6b 0%, #dc3545 100%); color: white; text-decoration: none; border-radius: 8px; font-size: 14px; font-weight: 500; text-align: center; transition: all 0.3s; box-shadow: 0 2px 8px rgba(220, 53, 69, 0.3);">
+                                🗑️ Удалить
+                            </a>
+                        </div>
+                    {% endif %}
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div style="text-align: center; padding: 60px 20px; background: #f9f9f9; border-radius: 15px; margin-top: 20px;">
+            <svg width="120" height="120" viewBox="0 0 24 24" style="margin-bottom: 20px; fill: #ddd;">
+                <path d="M19 6h-2c0-2.76-2.24-5-5-5S7 3.24 7 6H5c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zm-7-3c1.66 0 3 1.34 3 3H9c0-1.66 1.34-3 3-3zm7 17H5V8h14v12z"/>
+            </svg>
+            <h2 style="font-size: 28px; color: #333; margin-bottom: 10px;">Пока нет продуктов</h2>
+            <p style="font-size: 18px; color: #666;">Скоро здесь появятся наши продукты!</p>
+            <a href="{% url 'home' %}" class="btn-buy" style="display: inline-block; padding: 12px 30px; margin-top: 20px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; text-decoration: none; border-radius: 25px; font-weight: 500;">🏠 На главную</a>
+        </div>
+    {% endif %}
+</div>
+
+<style>
+    /* Стили для кнопки возврата */
+    .back-button:hover {
+        transform: translateX(-5px) !important;
+        box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6) !important;
+    }
+    
+    /* Стили для заголовка */
+    h1:after {
+        content: '';
+        position: absolute;
+        bottom: 0;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 100px;
+        height: 4px;
+        background: linear-gradient(90deg, #667eea, #764ba2);
+        border-radius: 2px;
+    }
+    
+    /* Адаптивность */
+    @media (max-width: 768px) {
+        div[style*="grid-template-columns: repeat(auto-fill, minmax(300px, 1fr))"] {
+            grid-template-columns: 1fr !important;
+        }
+        
+        h1 {
+            font-size: 36px !important;
+        }
+        
+        div[style*="display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px"] {
+            flex-direction: column !important;
+            align-items: stretch !important;
+        }
+        
+        .back-button {
+            width: 100% !important;
+            justify-content: center !important;
+        }
+        
+        div[style*="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 20px 30px"] {
+            flex-direction: column !important;
+            gap: 15px !important;
+            text-align: center !important;
+        }
+        
+        span[style*="font-size: 42px"] {
+            font-size: 36px !important;
+            padding: 8px 25px !important;
+        }
+        
+        div[style*="display: flex; gap: 10px; margin-top: 20px"] {
+            flex-direction: column !important;
+        }
+    }
+</style>
+{% endblock %}

@@ -1,0 +1,155 @@
+{% extends 'shop/base.html' %}
+{% load static %}
+
+{% block title %}Оформление заказа{% endblock %}
+
+{% block content %}
+<div class="container" style="padding: 40px 20px;">
+    <div style="max-width: 1000px; margin: 0 auto;">
+        <h1 style="font-size: 36px; color: #333; text-align: center; margin-bottom: 30px;">Оформление заказа</h1>
+        
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 30px;">
+            <!-- Левая колонка: форма заказа -->
+            <div style="background: white; border-radius: 15px; padding: 30px; box-shadow: 0 5px 20px rgba(0,0,0,0.1);">
+                <h2 style="font-size: 24px; color: #0066cc; margin-bottom: 20px;">Контактные данные</h2>
+                
+                <form method="post">
+                    {% csrf_token %}
+                    
+                    {% if form.non_field_errors %}
+                        <div style="background: #fee; color: #c33; padding: 10px; border-radius: 5px; margin-bottom: 20px;">
+                            {{ form.non_field_errors }}
+                        </div>
+                    {% endif %}
+                    
+                    {% for field in form %}
+                        <div style="margin-bottom: 20px;">
+                            <label for="{{ field.id_for_label }}" style="display: block; font-weight: 500; color: #333; margin-bottom: 5px;">
+                                {{ field.label }}
+                            </label>
+                            
+                            {{ field }}
+                            
+                            {% if field.help_text %}
+                                <small style="color: #666; font-size: 12px; display: block; margin-top: 5px;">
+                                    {{ field.help_text }}
+                                </small>
+                            {% endif %}
+                            
+                            {% if field.errors %}
+                                <div style="color: #c33; font-size: 13px; margin-top: 5px;">
+                                    {{ field.errors }}
+                                </div>
+                            {% endif %}
+                        </div>
+                    {% endfor %}
+                    
+                    <button type="submit" style="width: 100%; padding: 15px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border: none; border-radius: 8px; font-size: 18px; font-weight: 500; cursor: pointer; transition: all 0.3s; margin-top: 20px;">
+                        ✅ Подтвердить заказ
+                    </button>
+                </form>
+            </div>
+            
+            <!-- Правая колонка: корзина -->
+            <div style="background: white; border-radius: 15px; padding: 30px; box-shadow: 0 5px 20px rgba(0,0,0,0.1);">
+                <h2 style="font-size: 24px; color: #0066cc; margin-bottom: 20px;">Ваш заказ</h2>
+                
+                <div style="margin-bottom: 20px; max-height: 400px; overflow-y: auto;">
+                    {% for item in cart.items.all %}
+                        <div style="display: flex; justify-content: space-between; align-items: center; padding: 15px 0; border-bottom: 1px solid #eee;">
+                            <div style="display: flex; align-items: center; gap: 15px;">
+                                {% if item.product.image %}
+                                    <img src="{{ item.product.image.url }}" alt="{{ item.product.name }}" 
+                                         style="width: 50px; height: 50px; object-fit: cover; border-radius: 5px;">
+                                {% else %}
+                                    <div style="width: 50px; height: 50px; background: #f0f0f0; border-radius: 5px; display: flex; align-items: center; justify-content: center;">
+                                        🧀
+                                    </div>
+                                {% endif %}
+                                <div>
+                                    <strong>{{ item.product.name }}</strong>
+                                    <div style="color: #666; font-size: 14px;">{{ item.product.price }} ₽ x {{ item.quantity }}</div>
+                                </div>
+                            </div>
+                            <span style="font-weight: 700; color: #0066cc;">{{ item.get_total_price }} ₽</span>
+                        </div>
+                    {% empty %}
+                        <div style="text-align: center; padding: 40px; color: #666;">
+                            <p>Корзина пуста</p>
+                            <a href="{% url 'product_list' %}" class="btn-buy" style="display: inline-block; padding: 10px 20px; margin-top: 10px;">Перейти в каталог</a>
+                        </div>
+                    {% endfor %}
+                </div>
+                
+                <div style="border-top: 2px solid #667eea; padding-top: 20px;">
+                    <div style="display: flex; justify-content: space-between; font-size: 18px; margin-bottom: 10px;">
+                        <span>Подытог:</span>
+                        <span>{{ cart.get_total_price }} ₽</span>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; font-size: 18px; margin-bottom: 10px; color: #666;">
+                        <span>Доставка:</span>
+                        <span>Бесплатно</span>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; font-size: 24px; font-weight: 700; color: #0066cc; margin-top: 10px;">
+                        <span>Итого:</span>
+                        <span>{{ cart.get_total_price }} ₽</span>
+                    </div>
+                </div>
+                
+                <div style="margin-top: 30px; padding: 20px; background: #e6f3ff; border-radius: 10px;">
+                    <p style="margin: 0; color: #0066cc; font-size: 14px;">
+                        <strong>ℹ️ После оформления заказа</strong><br>
+                        Вы получите письмо с деталями на указанный email. Наш менеджер свяжется с вами для подтверждения в ближайшее время.
+                    </p>
+                </div>
+                
+                <div style="margin-top: 20px; text-align: center;">
+                    <a href="{% url 'cart' %}" style="color: #666; text-decoration: none;">← Вернуться в корзину</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    /* Стили для полей формы из вашей формы */
+    input[type="text"],
+    input[type="email"],
+    input[type="tel"],
+    textarea,
+    select {
+        width: 100%;
+        padding: 12px;
+        border: 2px solid #e0e0e0;
+        border-radius: 8px;
+        font-size: 16px;
+        transition: all 0.3s;
+        font-family: 'Roboto', Arial, sans-serif;
+        box-sizing: border-box;
+    }
+    
+    input:focus,
+    textarea:focus,
+    select:focus {
+        border-color: #0066cc;
+        outline: none;
+        box-shadow: 0 0 0 3px rgba(0,102,204,0.1);
+    }
+    
+    textarea {
+        min-height: 100px;
+        resize: vertical;
+    }
+    
+    /* Адаптивность */
+    @media (max-width: 768px) {
+        div[style*="grid-template-columns: 1fr 1fr"] {
+            grid-template-columns: 1fr !important;
+        }
+        
+        .container {
+            padding: 20px !important;
+        }
+    }
+</style>
+{% endblock %}
