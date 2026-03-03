@@ -8,19 +8,19 @@ load_dotenv()
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 # SECURITY WARNING: keep the secret key secret in production!
-SECRET_KEY = os.getenv("SECRET_KEY")
+SECRET_KEY = os.getenv("SECRET_KEY", "django_secret")
 
 email_client = mailer.EmailSender(
-    os.getenv("SMPT_SERVER"),
-    os.getenv("SMPT_PORT"),
-    os.getenv("EMAIL_SENDER"),
-    os.getenv("EMAIL_PASSWORD")
+    os.getenv("SMPT_SERVER", ""),
+    os.getenv("SMPT_PORT", ""),
+    os.getenv("EMAIL_SENDER", ""),
+    os.getenv("EMAIL_PASSWORD", "")
 )
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+DEBUG = False
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = ["alex.communar.site", "www.alex.communar.site", "144.31.96.114", "127.0.0.1"]
 
 # Application definition
 INSTALLED_APPS = [
